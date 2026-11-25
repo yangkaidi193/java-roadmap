@@ -32,5 +32,25 @@ public class ThreadStateDemo {
         sleeper.join();
         System.out.println("结束后 busy: " + busy.getState());      // TERMINATED
         System.out.println("结束后 sleeper: " + sleeper.getState()); // TERMINATED
+        Object lock = new Object();
+
+        Thread t1 = new Thread(() -> {
+            synchronized (lock) {
+                System.out.println("t1 拿到锁，睡2秒");
+                try { Thread.sleep(2000); } catch (InterruptedException e) { }
+            }
+        });
+
+        Thread t2 = new Thread(() -> {
+            synchronized (lock) {
+                System.out.println("t2 拿到锁了");
+            }
+        });
+
+        t1.start();
+        Thread.sleep(200);          // 让t1先拿锁
+        t2.start();
+        Thread.sleep(200);          // t2此时在等锁
+        System.out.println("t2 状态: " + t2.getState());   // 应该打印 BLOCKED
     }
 }
